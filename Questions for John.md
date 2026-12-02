@@ -113,3 +113,16 @@
   - 2026-12-02: deployed to I: (still CP 10.3.1) and running. Fixed a
     start-up crash (random.seed() in creak.py, also hit Thanksgiving). The
     console shows loop passes of 60-180 ms throughout: listen for stutter.
+- **Q20** (2026-12-02): Stutter & longer songs. The mixer buffer is now 4 KB
+  (~93 ms, was 46 ms), the likely stutter fix: 8 KB runs out of memory. Is it
+  gone? If not, next is switching the distance sensor off (each of the two
+  sensors and the music pulse adds slow loop passes). Winter clips are now 90 s;
+  17 songs fill 6 MB of the board's ~7 MB, so it's fewer songs at the same
+  quality, not lower quality (RAM & flash are fixed on the Prop-Maker; an SD
+  card would add SPI reads during playback). Swapped in from D:\Muzak\Ripped:
+  Vashon Island Chorale's Hallelujah & Deck the Halls, Waltz of the Flowers,
+  Bach's Christmas Oratorio opening, Sugar Plum/Carol of the Bells, Wexford
+  Carol. Dropped (priority 20, easy to restore): Greensleeves, Winter Rain, Ave
+  Maria, O Thou Joyful Day, Winter Winds, Get Me Through December, Shepherd
+  Moons. Frosty the Snowman isn't in D:\Muzak: which version? Download it to
+  sounds_workshop\ (there's room for one more 90 s clip).

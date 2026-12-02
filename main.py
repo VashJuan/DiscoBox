@@ -16,6 +16,7 @@
 #   whistle.py     slide whistle from the distance sensor (when slide_whistle is True)
 # The experimental arpeggiator lives apart, in arpy_mode/.
 
+import gc
 import time
 
 import board
@@ -40,8 +41,8 @@ import sound
 
 
 def timing(label):
-    """Seconds since power-up (time.monotonic() starts at boot)"""
-    print("{:.2f} s: {}".format(time.monotonic(), label))
+    """Seconds since power-up (time.monotonic() starts at boot), and free memory"""
+    print("{:.2f} s: {} ({} KB free)".format(time.monotonic(), label, gc.mem_free() // 1024))
 
 
 timing("main.py started, theme " + theme)
@@ -127,6 +128,7 @@ if slide_whistle and distance_sensor:  # whistle & beam sounds need the distance
     whistle = BeamSounds(mixer) if theme_settings.BEAM_SOUNDS else SlideWhistle(mixer)
 
 ducker = sound.SongDucker(mixer)
+timing("door & beam sounds set up")
 
 pulse = lights.MusicPulse(pixels, song_decoder) if music_lights else None
 

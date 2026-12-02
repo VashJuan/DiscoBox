@@ -29,9 +29,10 @@ MIXER_SAMPLE_RATE = 22050
 MIXER_CHANNELS = 1
 # Bytes of mixed audio queued for the I2S output. The default 1024 is only ~23 ms
 # at 22050 Hz mono, shorter than one MP3 frame's decode (~26 ms), so the music
-# stuttered whenever the loop or decoder ran long; 2048 is ~46 ms of slack
-# (4096 & 8192 ran out of memory loading creak.py).
-MIXER_BUFFER = 2048
+# stuttered whenever the loop or decoder ran long. 4096 is ~93 ms of slack,
+# which fits now that the modules load as .mpy (2026-12-02: 15 KB free after
+# set-up); 8192 runs out of memory loading whistle.py.
+MIXER_BUFFER = 4096
 
 # Song volume; it ducks while the creak or whistle plays so they stand out
 SONG_LEVEL = 0.6 * volume
