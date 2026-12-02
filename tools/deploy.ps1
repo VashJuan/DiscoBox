@@ -92,13 +92,26 @@ foreach ($name in $wanted) {
 # main.py & config.py stay source (deploy edits config.py on the board). The
 # other modules go as precompiled .mpy: compiling .py on the board needs RAM
 # the show doesn't have (MemoryError importing creak.py, 2026-11-05).
-# mpy-cross must match the board's CircuitPython (10.3.1):
+# mpy-cross must match the board's CircuitPython (10.3.2):
 # https://adafruit-circuit-python.s3.amazonaws.com/bin/mpy-cross/windows/
 $code = "main.py", "config.py"
 $modules = "sensors", "lights", "prop_servo", "sound", "creak", "whistle"
-foreach ($name in $code) { Copy-IfChanged (Join-Path $repo $name) (Join-Path $board $name) }
 $mpyCross = Join-Path $PSScriptRoot "bin\mpy-cross.exe"
-if (-not (Test-Path $mpyCross)) { throw "No $mpyCross. Download mpy-cross 10.3.1 for Windows to there." }
+if (-not (Test-Path $mpyCross)) { throw "No $mpyCross. Download mpy-cross 10.3.2 for Windows to there." }
+# A different major version can't load the .mpy files; a different minor or
+# patch usually can, but say so
+$boardVersion = [regex]::Match((Get-Content (Join-Path $board "boot_out.txt") -First 1), 'CircuitPython (\d+)\.(\d+)\.(\d+)')
+$crossVersion = [regex]::Match((& $mpyCross --version), 'CircuitPython (\d+)\.(\d+)\.(\d+)')
+if ($boardVersion.Success -and $crossVersion.Success) {
+    $b = $boardVersion.Groups[1].Value; $c = $crossVersion.Groups[1].Value
+    if ($b -ne $c) {
+        throw "Board runs CircuitPython $($boardVersion.Value -replace 'CircuitPython '), mpy-cross is $($crossVersion.Value -replace 'CircuitPython '). Update the firmware (README, Updating Circuit Python) or mpy-cross."
+    }
+    if ($boardVersion.Value -ne $crossVersion.Value) {
+        Write-Warning "Board runs $($boardVersion.Value), mpy-cross is $($crossVersion.Value). Fine within one major version, but update the firmware to match."
+    }
+}
+foreach ($name in $code) { Copy-IfChanged (Join-Path $repo $name) (Join-Path $board $name) }
 $build = Join-Path $repo "build"
 New-Item -ItemType Directory -Force $build | Out-Null
 foreach ($name in $modules) {

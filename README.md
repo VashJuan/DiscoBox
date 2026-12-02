@@ -22,8 +22,8 @@ effects below run at the same time.
 
 ### Seasonal themes (`themes/`)
 
-The show can be dressed for a season: Halloween now; Thanksgiving, Christmas
-or solstice, St Patrick's and others later (ideas in [IDEAS.md](IDEAS.md)).
+The show can be dressed for a season: Halloween, Thanksgiving and winter
+(the solstice) now; St Patrick's and others later (ideas in [IDEAS.md](IDEAS.md)).
 A theme picks the songs, the light animations, the door sound, the chimes
 and the slide whistle's wobble. All themes live together on `main`, not on
 branches, so a fix to the shared code reaches every theme.
@@ -33,6 +33,7 @@ branches, so a fix to the shared code reaches every theme.
 | `generic` | Rainbows, purple, amber & jade | High squeak; doorbell, boing, laser, frog, saucer | The 28 disco clips |
 | `halloween` | Pumpkin orange, purple & ghoul green; candle flicker; a white **lightning** flash with each chime | Slow, lower haunted-door creak; ghost "wooo", wolf howl, bats, Toccata organ, evil laughs, ghoul cry, ghost scream; a scream or cry (not the whistle) when something comes into the distance sensor's beam | Spooky songs, with a haunted-house echo (or without: `--dry`) |
 | `thanksgiving` | Fall leaves (amber, gold, rust, cranberry), the hearth's candle flicker, with cold blue coming in; lots of **rain** and a **storm**; a blue-white lightning flash with each thunder chime | A lower, wet-hinge squeak; turkey gobble, geese flying south, rain patter, a wind gust, thunder (crack & rumble, just after the flash) | 19 KEXP-style rain, storm & fall songs (Fleet Foxes, Modest Mouse, The Doors, Gorillaz, Soundgarden & Brandi Carlile...) |
+| `winter` | The long night: **snowfall** settling into a drift, the **aurora**, the **returning sun** rising at the solstice, star sparkle, solstice candles, ice sparkle, evergreen & holly | A stiff, frozen-hinge squeak; sleigh bells, a handbell peal, an organ "Amen", a winter wind | 18 classical, early-music & solstice pieces, not commercial Christmas songs (Virgil Fox organ, Bach with Yo-Yo Ma, Steeleye Span, Loreena McKennitt, Turtle Island's *A Winter's Solstice*, chant, Enya...) |
 
 - Settings: `themes/<name>.py`. Songs & sounds: `sounds/<name>/`, with
   `playlist.txt` (song order) and any WAV chimes. The board holds only one
@@ -182,6 +183,12 @@ branches, so a fix to the shared code reaches every theme.
   rolling, lit from inside); plus a blue-white lightning flash as each
   thunder chime starts (`LIGHTNING = ("thunder",)`). If the rain and leaves
   fall upwards, set `TOP_ROW = 7` in `lights.py`.
+
+  Winter: **snowfall** (flakes drifting down through the night, settling
+  into a drift that slowly melts), **aurora** (green, teal & violet curtains
+  rippling down from the top), **returning sun** (a gold sun rising out of the
+  night as the horizon warms), star sparkle (warm white), candle flicker, ice
+  sparkle, evergreen pulse and holly comet. No lightning.
 - **Lights follow the music:** the panel's brightness rises on each beat of the
   song and fades between beats (2% in quiet moments, up to 25% on the loudest
   beats). It reads the MP3 decoder's `rms_level` (loudness) and compares it with
@@ -356,7 +363,10 @@ We don't use any of the additional libraries available in the Community Bundle:
 ## Updating Circuit Python
 
 The libraries in `/lib/` are from the CircuitPython **10.x** bundle, so the
-PropMaker needs CircuitPython 10 (10.3.1 at last update). Update the firmware
+PropMaker needs CircuitPython 10 (10.3.2 at last update, 2026-12-02; 11.0 is
+still in beta). `tools/bin/mpy-cross.exe` must be the same version, and
+`tools/deploy.ps1` stops if the board's major version differs. The 10.3.2 UF2 is
+saved in `references/firmware/` (not in git). Update the firmware
 before copying `/lib/` over. (Earlier code was tested with 9.2.1.)
 
 `/lib/` holds only the libraries the code imports, plus what those need:
