@@ -400,7 +400,7 @@ class Organ:
 # random samples: played slowly a low rumble, quickly a hiss
 random.seed(1)
 NOISE = array.array("h", [random.randint(-30000, 30000) for _ in range(512)])
-random.seed()
+random.seed(time.monotonic_ns())  # CircuitPython's seed() needs a value
 # LFO shape for thunder: uneven swells between 0.3 and 1
 RUMBLE = array.array("h", [32767, 12000, 26000, 9800, 30000, 16000, 22000, 10000])
 

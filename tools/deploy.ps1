@@ -53,7 +53,9 @@ if ($missing) { throw "Songs in the playlist but not in ${songSounds}: $($missin
 # board name -> file on the PC
 $source = [ordered]@{}
 foreach ($name in $songs) { $source[$name] = Join-Path $songSounds $name }
-$source["playlist.txt"] = Join-Path ([IO.Path]::GetTempPath()) "discobox-playlist.txt"
+# the board's playlist, built in the git-ignored build\ (not %TEMP%, so nothing is left behind)
+New-Item -ItemType Directory -Force (Join-Path $repo "build") | Out-Null
+$source["playlist.txt"] = Join-Path $repo "build\playlist.txt"
 Set-Content $source["playlist.txt"] $songs
 Get-ChildItem $themeSounds -Filter *.wav | ForEach-Object { $source[$_.Name] = $_.FullName }
 $wanted = @($source.Keys)
