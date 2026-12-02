@@ -110,3 +110,6 @@
   is untagged, so check who plays it. Starts are each song's loudest minute;
   Winter Rain starts from the top. Watch the serial log for a MemoryError at
   start-up: the new chimes and lights add about 2 KB of code.
+  - 2026-12-02: deployed to I: (still CP 10.3.1) and running. Fixed a
+    start-up crash (random.seed() in creak.py, also hit Thanksgiving). The
+    console shows loop passes of 60-180 ms throughout: listen for stutter.
