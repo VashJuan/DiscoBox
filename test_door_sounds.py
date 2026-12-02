@@ -6,7 +6,7 @@
 To run: copy this file to the board as code.py (it runs instead of main.py).
 Delete code.py from the board to go back to the normal show.
 
-With a serial console connected it waits for a sound's number (1-18, then Enter);
+With a serial console connected it waits for a sound's number (1-21, then Enter);
 otherwise it plays each sound in turn over a song turned down as the show ducks it, so they
 can be judged outdoors against the music. All are synthesized (no sound files)
 and sit above ~300 Hz, where the transducer is loud. Beeps first tell which:
@@ -30,6 +30,10 @@ Thanksgiving chimes (creak.py):
   16 beeps: patter  - rain on the mailbox
   17 beeps: wind    - a gust past the box
   18 beeps: thunder - crack & rumble (the show also flashes the lights)
+Winter chimes (creak.py):
+  19 beeps: sleigh bells - a jingling shake
+  20 beeps: handbells    - a peal of eight rung down the scale
+  21 beeps: amen         - church organ "Amen" (F major to C major)
 """
 
 import array
@@ -231,6 +235,18 @@ def thunder():
     chime(creak.Thunder)
 
 
+def sleigh_bells():
+    chime(creak.SleighBells)
+
+
+def handbells():
+    chime(creak.Handbells)
+
+
+def amen():
+    chime(creak.Amen)
+
+
 def recordings():
     """Each recorded chime of the theme that is on the board"""
     for recording in creak.make_chimes(synth, mixer.voice[3]):
@@ -246,6 +262,7 @@ SOUNDS = [
     squeak, doorbell, boing, ta_da, cuckoo, laser, frog, saucer,
     ghost, howl, bats, organ, recordings,
     gobble, geese, patter, wind, thunder,
+    sleigh_bells, handbells, amen,
 ]
 
 
@@ -257,8 +274,8 @@ def play_sound(number):
 
 
 if supervisor.runtime.serial_connected:
-    # on demand: type a sound's number (1-18) and Enter in the serial console
-    print("Type 1-18 and Enter to play a sound")
+    # on demand: type a sound's number (1-21) and Enter in the serial console
+    print("Type 1-21 and Enter to play a sound")
     line = ""
     while True:
         keep_song_playing()

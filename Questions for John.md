@@ -97,3 +97,16 @@
   recording? The 19 songs are all from D:\Muzak (list & start times in
   tools/songs.xlsx): any to drop or swap? Starts are each song's loudest
   minute; Riders on the Storm starts from the top (the rain intro).
+- **Q19** (2026-12-02): Winter (solstice) theme is ready, and the toolchain is
+  on CircuitPython 10.3.2. First update the firmware: the UF2 is in
+  `references\firmware\` (README, "Updating Circuit Python"). Then
+  `pwsh tools/deploy.ps1 -Theme winter` (it now stops if the board and
+  mpy-cross are on different major versions). Copy `test_door_sounds.py` as
+  `code.py` for the new chimes (19 sleigh bells, 20 handbells, 21 organ
+  "Amen") and `test_lights.py` for snowfall, aurora and returning sun. Do the
+  sleigh bells sound like bells or like static on the exciter? The 18 songs are
+  classical, early music and solstice pieces from D:\Muzak (list, starts and
+  notes in tools/songs.xlsx): any to drop or swap? "Beethoven - Greensleeves"
+  is untagged, so check who plays it. Starts are each song's loudest minute;
+  Winter Rain starts from the top. Watch the serial log for a MemoryError at
+  start-up: the new chimes and lights add about 2 KB of code.

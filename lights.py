@@ -64,6 +64,15 @@ ICE = (110, 190, 255)  # a raindrop or frost: pale cold blue
 COLD_BLUE = (0, 60, 255)
 SLATE = (6, 8, 16)  # a rain-cloud sky, just lit
 TOP_ROW = 0  # the panel row where rain & leaves start; 7 if they fall upwards
+# Winter: the long night, snow, the northern lights & the returning sun
+NIGHT = (0, 2, 10)  # a midwinter night sky, just lit
+SNOW = (200, 210, 255)
+STARLIGHT = (255, 210, 140)  # warm white
+SUN = (255, 150, 10)
+DAWN = (120, 25, 0)  # the glow along the horizon
+EVERGREEN = (0, 110, 25)
+HOLLY = (200, 0, 8)
+AURORA = ((0, 255, 90), (0, 160, 140), (110, 0, 255))  # green, teal, violet
 
 # Lightning: white flashes as a chime starts (when the theme has LIGHTNING:
 # True for every chime, or a tuple of chime names, e.g. ("thunder",))
@@ -210,6 +219,28 @@ def make_animations(pixels, names=None):
         ("drizzle", lambda: Rain(pixels, speed=anim_speed, drops=4, fall=(0.5, 0.8))),
         ("downpour", lambda: Rain(pixels, speed=anim_speed, drops=12, fall=(0.8, 1.3))),
         ("storm", lambda: Storm(pixels, speed=anim_speed)),
+        # Winter
+        ("snowfall", lambda: Snowfall(pixels, speed=anim_speed)),
+        ("aurora", lambda: Aurora(pixels, speed=anim_speed)),
+        ("returning sun", lambda: ReturningSun(pixels, speed=anim_speed)),
+        (
+            "star sparkle",
+            lambda: Sparkle(pixels, speed=anim_speed, color=STARLIGHT, num_sparkles=3),
+        ),
+        (
+            "evergreen pulse",
+            lambda: Pulse(pixels, speed=anim_speed, color=EVERGREEN, period=4),
+        ),
+        (
+            "holly comet rows",
+            lambda: Comet(
+                pixel_wing_horizontal,
+                speed=anim_speed,
+                color=HOLLY,
+                tail_length=6,
+                bounce=True,
+            ),
+        ),
         (
             "ghoul comet rows",
             lambda: Comet(
@@ -387,6 +418,89 @@ class Storm(Animation):
             cloud = min(max(self.clouds[i] + random.uniform(-0.1, 0.1), 0.0), 1.0)
             self.clouds[i] = cloud
             self.pixel_object[i] = dim((20, 26, 60), 0.2 + 0.8 * cloud)
+
+
+class Snowfall(Animation):
+    """Snowflakes drifting down through the night, settling into a drift that melts"""
+
+    def __init__(self, pixel_object, speed):
+        super().__init__(pixel_object, speed, SNOW)
+        self.flakes = [Drop((0.06, 0.16), SNOW, sway=1.0) for _ in range(7)]
+        self.drift = [0.0] * 8  # how much snow lies in each bottom pixel, 0-1
+
+    def draw(self):
+        self.pixel_object.fill(NIGHT)
+        for x, depth in enumerate(self.drift):
+            if depth > 0.05:
+                self.pixel_object[at(x, 7)] = dim(SNOW, 0.15 + 0.35 * depth)
+            self.drift[x] = depth * 0.998  # melts slowly
+        for flake in self.flakes:
+            landed = flake.step()
+            if landed is not None:
+                self.drift[landed] = min(self.drift[landed] + 0.3, 1.0)
+            elif flake.y >= 0:
+                self.pixel_object[at(flake.column(), int(flake.y))] = flake.color
+
+
+class Aurora(Animation):
+    """Northern lights: curtains of green, teal & violet rippling down from the top"""
+
+    def __init__(self, pixel_object, speed):
+        super().__init__(pixel_object, speed, AURORA[0])
+
+    def draw(self):
+        now = time.monotonic()
+        for x in range(8):
+            # each column's curtain: how far down it reaches, how bright, what colour
+            reach = 4.5 + 2.5 * math.sin(now * 0.9 + x * 0.7)
+            glow = 0.55 + 0.45 * math.sin(now * 1.7 - x * 1.1)
+            hue = 0.5 + 0.5 * math.sin(now * 0.35 + x * 0.4)  # 0 green .. 1 violet
+            if hue < 0.5:
+                a, b, share = AURORA[0], AURORA[1], hue * 2
+            else:
+                a, b, share = AURORA[1], AURORA[2], hue * 2 - 1
+            curtain = (
+                int(a[0] + (b[0] - a[0]) * share),
+                int(a[1] + (b[1] - a[1]) * share),
+                int(a[2] + (b[2] - a[2]) * share),
+            )
+            for y in range(8):
+                fade = min(max(reach - y, 0.0), 1.0) * (1 - y * 0.09)
+                self.pixel_object[at(x, y)] = (
+                    dim(curtain, glow * fade) if fade > 0.05 else NIGHT
+                )
+
+
+class ReturningSun(Animation):
+    """Solstice dawn: a gold sun rising out of the long night, the sky warming"""
+
+    RISE = 5.0  # seconds from night to the sun clear of the horizon (one show slot)
+
+    def __init__(self, pixel_object, speed):
+        super().__init__(pixel_object, speed, SUN)
+        self.start = 0
+        self.last = 0
+
+    def draw(self):
+        now = time.monotonic()
+        if now - self.last > 1:  # shown again after a while: start from night
+            self.start = now
+        self.last = now
+        t = min((now - self.start) / self.RISE, 1.0)
+        sun_y = 9.0 - 6.0 * t  # from below the panel to row 3
+        for y in range(8):
+            # the horizon (bottom) warms first
+            warm = t * (y / 7)
+            sky = (
+                int(NIGHT[0] + (DAWN[0] - NIGHT[0]) * warm),
+                int(NIGHT[1] + (DAWN[1] - NIGHT[1]) * warm),
+                int(NIGHT[2] + (DAWN[2] - NIGHT[2]) * warm),
+            )
+            for x in range(8):
+                d2 = (x - 3.5) ** 2 + (y - sun_y) ** 2
+                self.pixel_object[at(x, y)] = SUN if d2 < 2.6 else (
+                    dim(SUN, 0.35) if d2 < 5 else sky
+                )
 
 
 class Lightning:

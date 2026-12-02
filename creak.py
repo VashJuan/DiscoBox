@@ -12,7 +12,8 @@ gravity turn as the door swings.
   chimes (CHIMES in themes/*.py): a doorbell "ding-dong", a cartoon "boing", a
   laser "pew pew pew", a frog "ribbit", a flying saucer; for Halloween a ghost,
   a wolf howl, bats, a spooky organ, or a recorded WAV (evil laugh, cries);
-  for Thanksgiving a turkey gobble, geese, rain patter, wind or thunder.
+  for Thanksgiving a turkey gobble, geese, rain patter, wind or thunder;
+  for winter sleigh bells, a handbell peal, an organ "Amen" or wind.
 """
 
 import array
@@ -559,6 +560,63 @@ class Thunder:
         return True
 
 
+# Winter: solstice, the long nights & the returning light
+
+
+class SleighBells(Repeats):
+    """Sleigh bells going by: a jingling shake, accented on each beat"""
+
+    COUNT = 14
+    EVERY = 0.09
+    TAIL = 0.3
+
+    def make_note(self):
+        accent = 1.0 if self.played % 4 == 0 else random.uniform(0.35, 0.6)
+        return synthio.Note(
+            frequency=random.uniform(2300, 3600),
+            waveform=BELL,
+            amplitude=CHIME_LEVEL * accent,
+            bend=synthio.LFO(rate=37, scale=0.04),  # a metallic shimmer
+            envelope=synthio.Envelope(
+                attack_time=0.002, decay_time=0.14, sustain_level=0, release_time=0.06
+            ),
+        )
+
+
+class Handbells(Repeats):
+    """A peal of eight handbells rung down the scale ("rounds"), ringing on"""
+
+    PEAL = (1047, 988, 880, 784, 698, 659, 587, 523)  # C6 down to C5
+    COUNT = len(PEAL)
+    EVERY = 0.3
+    TAIL = 1.4
+
+    def make_note(self):
+        # a long release, so each bell rings on under the next
+        return synthio.Note(
+            frequency=self.PEAL[self.played],
+            waveform=BELL,
+            amplitude=CHIME_LEVEL * 0.8,
+            envelope=synthio.Envelope(
+                attack_time=0.003, decay_time=1.6, sustain_level=0, release_time=1.0
+            ),
+        )
+
+
+class Amen(Organ):
+    """Church organ "Amen": the plagal cadence, F major to C major"""
+
+    SCORE = (
+        (698, 0, 1.2),  # F major: F5,
+        (880, 0, 1.2),  # A5,
+        (1047, 0, 1.2),  # C6
+        (659, 1.25, 1.75),  # C major: E5,
+        (784, 1.25, 1.75),  # G5,
+        (1047, 1.25, 1.75),  # C6
+    )
+    LENGTH = 3.0
+
+
 class Recording:
     """A recorded chime: a WAV file played on mixer voice 3"""
 
@@ -596,6 +654,9 @@ CHIMES = {
     "patter": Patter,
     "wind": Wind,
     "thunder": Thunder,
+    "sleigh bells": SleighBells,
+    "handbells": Handbells,
+    "amen": Amen,
 }
 
 

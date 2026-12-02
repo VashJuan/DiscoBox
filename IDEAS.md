@@ -220,8 +220,7 @@ breakout (SPI) would hold every theme. Until then, switch by hand.
 | Theme | Colours | Sounds & chimes |
 | --- | --- | --- |
 | Thanksgiving | Built 2026-11-05: fall leaves, rain, storm, cold blue front (README) | Gobble, geese, rain patter, wind, thunder; KEXP-style rain & storm songs, not traditional ones (John) |
-| Christmas | Red, green, warm white; twinkle sparkle | Sleigh bells, carols, "ho ho ho" |
-| Solstice | Deep blue, ice white, a little gold | Wind chimes, slow bell tones |
+| Winter (solstice) | Built 2026-12-02: snowfall, aurora, returning sun, stars, candles, evergreen & holly (README) | Sleigh bells, handbells, organ "Amen", wind; classical, early-music & solstice songs, not commercial Christmas songs (John). Later: CC0 recordings (real sleigh bells, a crackling fire), a "ho ho ho" |
 | St Patrick's | Greens and gold | Jigs & reels; slide whistle as a tin whistle |
 | Valentine's | Pink, red, magenta; heartbeat pulse | Love songs (the generic set has some) |
 | July 4th | Red, white, blue; firework bursts | Firework whistle-and-pop chime, marches |
