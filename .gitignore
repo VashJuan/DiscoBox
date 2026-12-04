@@ -18,6 +18,10 @@
 /sounds_workshop/
 /references/
 
+# Saved vendor product pages (keep only the notes)
+/Solar & Charger/*
+!/Solar & Charger/README.md
+
 #Test and non-project stuff
 junk*
 
