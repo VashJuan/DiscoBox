@@ -49,7 +49,9 @@ the pile. Ideas for in/out with that layout, to test:
 | Idea | How | Status |
 | --- | --- | --- |
 | Cartoon creak | Pitch, rasp & volume follow how fast the door swings | built 2026-10-22; too low & quiet for the transducer, sounds like static. Replaced by the squeak (below) |
-| Angle squeak | High raspy squeak while the door moves; pitch follows the door angle (rises going up, falls coming down) (`creak.py`) | built 2026-10-23; tune on the real mailbox |
+| Angle squeak | High raspy squeak while the door moves; pitch follows the door angle (rises going up, falls coming down) (`creak.py`) | built 2026-10-23; dropped 2026-12-04: a stuttering whine on the mailbox. Replaced by the door sound (below) |
+| Door sound | The theme's `DOOR_SOUND` once per swing (winter: a cuckoo clock). Sleigh bells tried first: pure tones were a screechy bird, noise bursts just noise over the music | built 2026-12-04; John: sounds OK |
+| Beam sounds, winter | Santa ("Ho ho ho", "Now, Dasher...", "On, Rudolph", TTS deepened & warmed) or carolers' handbells instead of the slide whistle | built 2026-12-04; John: sounds OK |
 | Idle chimes | Doorbell, boing, laser, frog or saucer every 30-50 s while the door is still (`creak.py`) | built 2026-10-23 |
 | Volume knob | Wider open = louder song (`voice[0].level`) | idea |
 | Light control | Angle sets NeoPixel color, brightness or animation speed | idea |

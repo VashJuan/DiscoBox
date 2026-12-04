@@ -21,3 +21,15 @@ The product page saved locally in this folder is git-ignored.
 - The 5 V output (1 A) could power the board through USB or 5V/VIN; check the total current of the servo, amp and LEDs against that 1 A limit first.
 - `CHRG` and `DONE` could go to spare GPIOs to report charge status. `VBAT` could go to an analog pin through a voltage divider to read the battery level.
 - `5V EN` could let the code switch power off to save the battery.
+
+## Bench test, 2026-12-04: not enough power on battery alone
+
+- Battery: two EBL 18650 cells **in parallel**, 4.2 V (fully charged). Correct for this board.
+- With the battery only, the show doesn't run properly. With USB-C into the board's charge
+  input as well (from a wall supply or a USB power bank), it works.
+- Why: with USB-C present, the 5 V output comes straight from the USB input. On battery alone,
+  the board's boost converter must raise 3.7 V to 5 V, and it's rated only 1 A. Every door
+  opening is a cold start: the amp, 64 NeoPixels (now up to 0.75 brightness outdoors) and the
+  servo all start within about a second. Their surge probably dips the 5 V and resets the Feather.
+- Still to test: (1) start on USB-C, then unplug it: does it keep running? (2) on battery,
+  unplug the servo; (3) on battery, `outdoor_lights = False` in `config.py`.
