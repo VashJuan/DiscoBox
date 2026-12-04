@@ -22,9 +22,8 @@ SHOW = (
 LIGHTNING = ("thunder",)
 LIGHTNING_COLOR = (170, 210, 255)
 
-# Door squeak (creak.py): a little lower than generic, an old wet hinge
-SQUEAK_PITCH = (1000, 600)  # Hz, door closed .. fully open
-SQUEAK_RASP = (14, 24)  # clicks per second, slow .. fast swing
+# Door sound (creak.py) when the door moves: a name from creak.CHIMES, or None
+DOOR_SOUND = None
 
 # Chimes while the door is still: names from creak.CHIMES,
 # or a 22050 Hz mono 16-bit WAV file in sounds/ (skipped if not on the board).

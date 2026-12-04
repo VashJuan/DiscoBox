@@ -43,11 +43,11 @@ from adafruit_led_animation import helper
 
 import adafruit_led_animation.color as color  # now we can use color.RED, etc.
 
-from config import theme_settings, led_max
+from config import theme_settings, led_max, led_min
 
 num_pixels = 64
 anim_speed = 0.1
-brightness = 0.05  # panel brightness when the lights don't follow the music
+brightness = max(0.05, led_max / 3)  # panel brightness when the lights don't follow the music
 
 # Animations in the show come from the theme (themes/*.py); drop a name there to switch one off
 SHOW = theme_settings.SHOW
@@ -81,7 +81,7 @@ FLASH_BRIGHTNESS = 0.5
 FLASH_COLOR = getattr(theme_settings, "LIGHTNING_COLOR", (255, 255, 255))
 
 # Lights follow the music (MusicPulse): brightness rises with each beat, then fades
-PULSE_MIN = 0.02  # brightness in quiet moments
+PULSE_MIN = led_min  # brightness in quiet moments (config.py)
 PULSE_MAX = led_max  # brightness on the loudest beats (config.py)
 PULSE_FADE = 0.15  # seconds for a pulse to fade by ~2/3 (rises are instant)
 PEAK_FADE = 4.0  # seconds for the loudness reference to settle after a loud part

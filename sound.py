@@ -37,7 +37,6 @@ MIXER_BUFFER = 4096
 # Song volume; it ducks while the creak or whistle plays so they stand out
 SONG_LEVEL = 0.6 * volume
 DUCKED_LEVEL = 0.25 * volume
-SQUEAK_DUCKED_LEVEL = 0.08 * volume  # lower still while the door squeaks
 DUCK_DOWN = 0.1  # seconds to fade the song down when an effect starts
 DUCK_UP = 0.8  # seconds to bring it back after the effects stop
 

@@ -33,7 +33,7 @@ branches, so a fix to the shared code reaches every theme.
 | `generic` | Rainbows, purple, amber & jade | High squeak; doorbell, boing, laser, frog, saucer | The 28 disco clips |
 | `halloween` | Pumpkin orange, purple & ghoul green; candle flicker; a white **lightning** flash with each chime | Slow, lower haunted-door creak; ghost "wooo", wolf howl, bats, Toccata organ, evil laughs, ghoul cry, ghost scream; a scream or cry (not the whistle) when something comes into the distance sensor's beam | Spooky songs, with a haunted-house echo (or without: `--dry`) |
 | `thanksgiving` | Fall leaves (amber, gold, rust, cranberry), the hearth's candle flicker, with cold blue coming in; lots of **rain** and a **storm**; a blue-white lightning flash with each thunder chime | A lower, wet-hinge squeak; turkey gobble, geese flying south, rain patter, a wind gust, thunder (crack & rumble, just after the flash) | 19 KEXP-style rain, storm & fall songs (Fleet Foxes, Modest Mouse, The Doors, Gorillaz, Soundgarden & Brandi Carlile...) |
-| `winter` | The long night: **snowfall** settling into a drift, the **aurora**, the **returning sun** rising at the solstice, star sparkle, solstice candles, ice sparkle, evergreen & holly | A stiff, frozen-hinge squeak; sleigh bells, a handbell peal, an organ "Amen", a winter wind | 17 classical, early-music & solstice pieces, **90 s** each (contemplative; `length` in songs.xlsx): Vashon Island Chorale's Hallelujah & Deck the Halls, the Nutcracker, Bach's Christmas Oratorio, Virgil Fox organ, Yo-Yo Ma, Steeleye Span, Loreena McKennitt, Turtle Island's *A Winter's Solstice*, chant... Frosty to come. `playlist.txt` is ordered by hand; re-cutting resets it to sheet order |
+| `winter` | The long night: **snowfall** settling into a drift, the **aurora**, the **returning sun** rising at the solstice, star sparkle, solstice candles, ice sparkle, evergreen & holly | 3 s of sleigh bells when the door moves; sleigh bells, a handbell peal, an organ "Amen", a winter wind | 17 classical, early-music & solstice pieces, **90 s** each (contemplative; `length` in songs.xlsx): Vashon Island Chorale's Hallelujah & Deck the Halls, the Nutcracker, Bach's Christmas Oratorio, Virgil Fox organ, Yo-Yo Ma, Steeleye Span, Loreena McKennitt, Turtle Island's *A Winter's Solstice*, chant... Frosty to come. `playlist.txt` is ordered by hand; re-cutting resets it to sheet order |
 
 - Settings: `themes/<name>.py`. Songs & sounds: `sounds/<name>/`, with
   `playlist.txt` (song order) and any WAV chimes. The board holds only one
@@ -102,38 +102,25 @@ branches, so a fix to the shared code reaches every theme.
   <theme>`. Only rows with Priority up to `MAX_PRIORITY` (14) are cut, so 60 s
   clips fit the board.
 
-### Door squeak & chimes (`creak.py`)
+### Door jingle & chimes (`creak.py`)
 
-- **Squeak while the door swings:** a raspy, high hinge "eeek" over the song.
-  Its pitch follows the door's angle, so it rises as the door goes up and falls
-  as it comes down. The faster the swing, the louder and raspier:
-
-  | Door | Squeak |
-  | --- | --- |
-  | closed (vertical) | 1250 Hz |
-  | fully open (110°, about 20° below level) | 700 Hz |
-  | swinging under 20°/s (still) | silent |
-  | swinging 20°/s | 18 clicks/s, quiet (volume 0.2) |
-  | swinging 200°/s or faster | 30 clicks/s, loud (volume 0.9) |
-
-  Pitch and volume glide to each new reading over 0.15 s, so they don't step.
-  The song drops to 0.08 while the door squeaks (0.25 for the other effects).
+- **Jingle when the door moves:** the theme's `DOOR_SOUND` plays once when the
+  accelerometer sees the door swing faster than 40°/s. Winter: 3 s of sleigh
+  bells. Then it waits until the door has been still before it can play
+  again. Other themes have `DOOR_SOUND = None` for now. The song drops to
+  0.25 while it plays.
+- The hinge squeak (pitch following the door angle) was dropped on 2026-12-04.
+  On the mailbox it was only a stuttering whine.
 - **Chimes while the door is still:** one picked at random every 30-50 s:
   - doorbell "ding-dong" (E5, C5)
   - cartoon "boing" (a wobbling 392 Hz tone that settles over 1 s)
   - laser "pew pew pew" (three square-wave zaps falling 1800 to 450 Hz)
   - frog "ribbit" (two raspy 500 Hz croaks, rising half an octave)
   - flying saucer (a warbling tone climbing 500 to 1400 Hz, then fading)
-- The angle comes from the accelerometer's gravity reading compared with
-  `CLOSED_GRAVITY`, gravity as the board sees it with the door closed (from the
-  sensors.py note: y ≈ -0.9 closed). It must match how the board is mounted.
-- The tuning numbers are at the top of `creak.py` (`SQUEAK_DUCKED_LEVEL` is in
-  `sound.py`). Turn the door sounds off with `door_creak = False` in
+- The tuning numbers are at the top of `creak.py`. Turn the door sounds off with `door_creak = False` in
   `config.py`.
-- Status: built 2026-10-23 after trying five sounds with
-  `test_door_sounds.py` (all fine; squeak, doorbell & boing best). First try on
-  the bench sounded like static; the glide and deeper song duck were added.
-  Next: tune on the real mailbox (`CLOSED_GRAVITY`, pitch direction, volume).
+- Status: chimes built 2026-10-23; the squeak was replaced by the door jingle
+  2026-12-04. `test_creak.py` (the old squeak A/B test) is out of date.
   The old low creak (55-140 Hz, following swing speed) sounded like static on
   the transducer.
 
@@ -213,7 +200,7 @@ branches, so a fix to the shared code reaches every theme.
 
 ### Sensors
 
-- **Accelerometer (LIS3DH, on the Feather):** drives the door squeak & chimes. In debug
+- **Accelerometer (LIS3DH, on the Feather):** drives the door jingle & chimes. In debug
   mode it also prints "Tapped!" and "Shaken!".
 - **Distance sensor (VL53L1X):** measures up to about 1.3 m, about 10 times a
   second. Drives the slide whistle; in debug mode the reading is also printed.
@@ -237,8 +224,10 @@ branches, so a fix to the shared code reaches every theme.
 | `production` | `True`: fast start, music first, no debug printing. `False`: play the start-up audio tests first and print debug information to the serial console. |
 | `theme` | The seasonal theme (a file in `themes/`). Set on the board by `tools/deploy.ps1`; `generic` in the repo. |
 | `mp3files` | The playlist, in order, read from `sounds/playlist.txt`. |
-| `door_creak` | `True` to play the door squeak & chimes. |
+| `door_creak` | `True` to play the door jingle & chimes. |
 | `slide_whistle` | `True` to play the slide whistle. |
+| `outdoors` | `True` for outdoor volume (0.6 instead of 0.4). |
+| `outdoor_lights` | `True` for outdoor-bright lights: beats up to 0.75 (0.25 indoors), quiet moments 0.08 (0.02). |
 
 ### Code layout
 
@@ -248,7 +237,7 @@ branches, so a fix to the shared code reaches every theme.
 | `config.py` | Settings & the playlist |
 | `themes/` | One file per seasonal theme: lights, door sound, chimes, whistle |
 | `sound.py` | Speaker output, mixer, playlist & start-up audio tests |
-| `creak.py` | Door squeak & chimes |
+| `creak.py` | Door jingle & chimes |
 | `whistle.py` | Slide whistle |
 | `lights.py` | NeoPixel animations |
 | `prop_servo.py` | Servo sweep |

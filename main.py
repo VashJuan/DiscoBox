@@ -12,7 +12,7 @@
 #   lights.py      onboard status LED, NeoPixel animations & music pulse
 #   prop_servo.py  servo sweep
 #   sound.py       I2S audio, mixer & start-up audio tests
-#   creak.py       door squeak & chimes (when door_creak is True)
+#   creak.py       door jingle & chimes (when door_creak is True)
 #   whistle.py     slide whistle from the distance sensor (when slide_whistle is True)
 # The experimental arpeggiator lives apart, in arpy_mode/.
 
@@ -187,10 +187,7 @@ def tick():
     # Turn the song down while an effect plays
     ducker.update(
         (creak is not None and creak.playing)
-        or (whistle is not None and whistle.playing),
-        sound.SQUEAK_DUCKED_LEVEL
-        if creak is not None and creak.squeaking
-        else sound.DUCKED_LEVEL,
+        or (whistle is not None and whistle.playing)
     )
 
     # -----------------

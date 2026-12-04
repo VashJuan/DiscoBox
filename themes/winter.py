@@ -20,9 +20,8 @@ SHOW = (
 )
 LIGHTNING = False  # no flashes
 
-# Door squeak (creak.py): a stiff, frozen hinge, a little higher & slower
-SQUEAK_PITCH = (1400, 850)  # Hz, door closed .. fully open
-SQUEAK_RASP = (10, 20)  # clicks per second, slow .. fast swing
+# Door sound (creak.py) when the door moves: a name from creak.CHIMES, or None
+DOOR_SOUND = "sleigh ride"  # 3 s of sleigh bells
 
 # Chimes while the door is still: names from creak.CHIMES,
 # or a 22050 Hz mono 16-bit WAV file in sounds/ (skipped if not on the board).

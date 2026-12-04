@@ -1,13 +1,14 @@
 # SPDX-FileCopyrightText: 2026 John Cornelison for Vashon Software
 # SPDX-License-Identifier: MIT
 
-"""Door sounds: a hinge squeak while the door swings, a doorbell or boing when still
+"""Door sounds: a jingle when the door moves, a doorbell or boing when still
 
 The Feather is mounted on the door, so the accelerometer sees the direction of
 gravity turn as the door swings.
-- Squeak: plays while the door moves. Its pitch follows the door's angle, high
-  when closed (up) and low when open (down), so it rises as the door goes up and
-  falls as it comes down. The faster the swing, the louder and raspier.
+- Jingle: when the door moves, the theme's DOOR_SOUND (winter: 3 s of sleigh
+  bells) plays once; it plays again only after the door has been still.
+  Themes with DOOR_SOUND = None stay quiet. (The hinge squeak that followed the
+  door's angle was dropped 2026-12-04: on the mailbox it was a stuttering whine.)
 - Chimes: while the door stays still, every 30-50 seconds one of the theme's
   chimes (CHIMES in themes/*.py): a doorbell "ding-dong", a cartoon "boing", a
   laser "pew pew pew", a frog "ribbit", a flying saucer; for Halloween a ghost,
@@ -29,20 +30,9 @@ from sound import MIXER_SAMPLE_RATE, MIXER_CHANNELS
 
 # Tuning: degrees per second of door swing
 QUIET_SPEED = 20  # slower than this is still (accelerometer noise ~5 deg/s)
-LOUD_SPEED = 200  # a brisk swing; faster than this is full squeak
+MOVE_SPEED = 40  # faster than this starts the door jingle
 MEASURE_EVERY = 0.08  # seconds between speed measurements
 SMOOTHING = 0.3  # 0..1, how much each accelerometer reading moves the average
-
-# Door angle: gravity as the board sees it (in G) with the door closed;
-# sensors.py notes y ~= -0.9 closed, y ~= 0 open
-CLOSED_GRAVITY = (0, -1, 0)
-OPEN_ANGLE = 110  # degrees from closed (vertical) to fully open (~20 deg below level)
-
-# Squeak (pitch & rasp come from the theme)
-PITCH = theme_settings.SQUEAK_PITCH  # Hz, door closed .. fully open
-RASP = theme_settings.SQUEAK_RASP  # clicks per second, slow .. fast swing
-LEVEL = (0.2, 0.9)  # volume, slow .. fast swing
-GLIDE = 0.15  # seconds for pitch & volume to settle on a new reading
 
 # Chimes while the door is still
 CHIME_GAP = (30, 50)  # seconds of stillness before each chime
@@ -51,7 +41,7 @@ RECORDING_LEVEL = 1.0 * volume  # mixer volume of recorded (WAV) chimes
 
 
 def map_range(s, a1, a2, b1, b2):
-    """Like Arduino map(), but clamped to b1..b2"""
+    """Like Arduino map(), but clamped to b1..b2 (whistle.py uses it too)"""
     s = min(max(s, a1), a2)
     return b1 + ((s - a1) * (b2 - b1) / (a2 - a1))
 
@@ -79,8 +69,6 @@ ORGAN = wave(
 )
 SQUARE = wave(lambda p: 1 if p < 0.5 else -1)
 RAMP_UP = array.array("h", [0, 32767])  # LFO shape: 0 to 1 once
-# short pulses on the volume make a stick-slip "rasp"
-CLICKS = array.array("h", [32767, 20000, 0, 0, 0, 0])
 CROAK = array.array("h", [32767, 32767, 32767, 0])  # mostly on: a loud rasp
 # a few harmonics, for a brighter bell than a pure sine
 BELL = wave(
@@ -583,6 +571,12 @@ class SleighBells(Repeats):
         )
 
 
+class SleighRide(SleighBells):
+    """Sleigh bells jingling for 3 seconds: the door sound when it moves"""
+
+    COUNT = 33  # 33 shakes 0.09 s apart, then the tail: ~3 s
+
+
 class Handbells(Repeats):
     """A peal of eight handbells rung down the scale ("rounds"), ringing on"""
 
@@ -655,6 +649,7 @@ CHIMES = {
     "wind": Wind,
     "thunder": Thunder,
     "sleigh bells": SleighBells,
+    "sleigh ride": SleighRide,
     "handbells": Handbells,
     "amen": Amen,
 }
@@ -694,18 +689,13 @@ class DoorCreak:
         self.synth = synthio.Synthesizer(
             channel_count=MIXER_CHANNELS, sample_rate=MIXER_SAMPLE_RATE
         )
-        # short pulses on the volume make the stick-slip "rasp" of a hinge;
-        # the LFO's scale is the squeak's volume (0 = silent)
-        self.rasp = synthio.LFO(
-            waveform=CLICKS, rate=RASP[0], scale=0, interpolate=False
-        )
-        self.note = synthio.Note(frequency=PITCH[0], waveform=SAW, amplitude=self.rasp)
-        self.synth.press(self.note)
         self.voice.play(self.synth)
 
-        self.pitch = PITCH[0]  # where the squeak is gliding to
-        self.level = 0
-        self.last_glide = time.monotonic()
+        name = theme_settings.DOOR_SOUND
+        self.door_sound = CHIMES[name](self.synth) if name else None
+        if self.door_sound:
+            self.door_sound.name = name
+        self.door_armed = True  # False after the jingle, until the door is still
 
         self.chimes = make_chimes(self.synth, mixer.voice[3])
         self.on_chime = on_chime
@@ -718,26 +708,12 @@ class DoorCreak:
         self.last_time = 0
 
     @property
-    def squeaking(self):
-        return self.level > 0 or self.rasp.scale > 0.01
-
-    @property
     def playing(self):
-        return self.squeaking or self.chime is not None
-
-    def glide(self, now):
-        """Ease pitch & volume toward their targets, so readings don't step"""
-        step = 1 - math.exp(-(now - self.last_glide) / GLIDE)
-        self.last_glide = now
-        note = self.note
-        note.frequency += step * (self.pitch - note.frequency)
-        scale = self.rasp.scale + step * (self.level - self.rasp.scale)
-        self.rasp.scale = scale if scale > 0.01 else self.level
+        return self.chime is not None
 
     def update(self, x, y, z):
         """Call often with the accelerometer reading (in G)"""
         now = time.monotonic()
-        self.glide(now)
         if self.chime and not self.chime.update():
             self.chime = None
         if self.gravity is None:
@@ -757,7 +733,8 @@ class DoorCreak:
         self.last_time = now
 
         if speed < QUIET_SPEED:
-            self.level = 0
+            if self.chime is None:
+                self.door_armed = True  # still & quiet: the next swing jingles
             if (
                 self.chimes
                 and self.chime is None
@@ -771,12 +748,17 @@ class DoorCreak:
                 self.chime_gap = random.uniform(*CHIME_GAP)
             return
         self.still_since = now
-        angle = math.degrees(angle_between(CLOSED_GRAVITY, g))
-        self.pitch = map_range(angle, 0, OPEN_ANGLE, *PITCH)
-        self.rasp.rate = map_range(speed, QUIET_SPEED, LOUD_SPEED, *RASP)
-        self.level = map_range(speed, QUIET_SPEED, LOUD_SPEED, *LEVEL)
-        if verbose:
-            print("Squeak: {:.0f} deg open, {:.0f} deg/s".format(angle, speed))
+        if (
+            self.door_sound
+            and self.door_armed
+            and self.chime is None
+            and speed > MOVE_SPEED
+        ):
+            self.door_armed = False
+            self.chime = self.door_sound
+            self.chime.play()
+            if verbose:
+                print("Door moving ({:.0f} deg/s): {}".format(speed, self.chime.name))
 
 
 def angle_between(a, b):
