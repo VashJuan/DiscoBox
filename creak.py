@@ -551,22 +551,38 @@ class Thunder:
 # Winter: solstice, the long nights & the returning light
 
 
+def jingle_tables(count, seed):
+    """A few 64-sample noise waveforms: a buzzy, metallic "chik" when played as a note.
+    A fixed little generator, so random.seed() elsewhere doesn't change them."""
+    tables = []
+    for _ in range(count):
+        values = []
+        for _ in range(64):
+            seed = (seed * 1103515245 + 12345) & 0x7FFFFFFF
+            values.append((seed >> 8) % 60001 - 30000)
+        tables.append(array.array("h", values))
+    return tables
+
+
+JINGLES = jingle_tables(4, 1225)
+
+
 class SleighBells(Repeats):
-    """Sleigh bells going by: a jingling shake, accented on each beat"""
+    """Sleigh bells going by: short bursts of metallic noise, accented on each beat
+    (pure high tones sounded like a screechy bird on the mailbox, 2026-12-04)"""
 
     COUNT = 14
     EVERY = 0.09
-    TAIL = 0.3
+    TAIL = 0.2
 
     def make_note(self):
-        accent = 1.0 if self.played % 4 == 0 else random.uniform(0.35, 0.6)
+        accent = 1.0 if self.played % 4 == 0 else random.uniform(0.45, 0.7)
         return synthio.Note(
-            frequency=random.uniform(2300, 3600),
-            waveform=BELL,
+            frequency=random.uniform(380, 620),
+            waveform=random.choice(JINGLES),
             amplitude=CHIME_LEVEL * accent,
-            bend=synthio.LFO(rate=37, scale=0.04),  # a metallic shimmer
             envelope=synthio.Envelope(
-                attack_time=0.002, decay_time=0.14, sustain_level=0, release_time=0.06
+                attack_time=0.001, decay_time=0.07, sustain_level=0, release_time=0.03
             ),
         )
 

@@ -31,4 +31,6 @@ CHIMES = ("sleigh bells", "handbells", "amen", "wind", "sleigh bells")
 # Slide whistle (whistle.py): a little wobble, like a winter wind in the slot
 WHISTLE_VIBRATO = 0.03
 # WAVs in sounds/ to play instead of the whistle (whistle.BeamSounds); () = the whistle
-BEAM_SOUNDS = ()
+# Santa (Windows TTS, deepened; made 2026-12-04) instead of the whistle
+# and carolers' handbells (tools/make_handbells.py)
+BEAM_SOUNDS = ("hohoho.wav", "merry.wav", "dasher.wav", "rudolph.wav", "handbells.wav")
