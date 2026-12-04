@@ -21,7 +21,7 @@ SHOW = (
 LIGHTNING = False  # no flashes
 
 # Door sound (creak.py) when the door moves: a name from creak.CHIMES, or None
-DOOR_SOUND = "sleigh ride"  # 3 s of sleigh bells
+DOOR_SOUND = "cuckoo"  # a cuckoo clock (the sleigh-bell jingle was just noise over the music)
 
 # Chimes while the door is still: names from creak.CHIMES,
 # or a 22050 Hz mono 16-bit WAV file in sounds/ (skipped if not on the board).

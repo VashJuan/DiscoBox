@@ -593,6 +593,45 @@ class SleighRide(SleighBells):
     COUNT = 33  # 33 shakes 0.09 s apart, then the tail: ~3 s
 
 
+class Cuckoo:
+    """A cuckoo clock: "cuck-oo, cuck-oo", two soft wooden-pipe notes falling a third"""
+
+    # (start s, Hz, length s): G5 then E flat 5, twice
+    CALLS = ((0.0, 784, 0.2), (0.25, 622, 0.32), (0.85, 784, 0.2), (1.1, 622, 0.32))
+    LENGTH = 1.7
+
+    def __init__(self, synth):
+        self.synth = synth
+        envelope = synthio.Envelope(
+            attack_time=0.02, decay_time=0.15, sustain_level=0.7, release_time=0.08
+        )
+        self.notes = [
+            synthio.Note(
+                frequency=hz, waveform=HOLLOW, envelope=envelope, amplitude=CHIME_LEVEL
+            )
+            for _, hz, _ in self.CALLS
+        ]
+        self.start = None
+
+    def play(self):
+        self.start = time.monotonic()
+        self.update()
+
+    def update(self):
+        """Returns False once finished"""
+        elapsed = time.monotonic() - self.start
+        if elapsed >= self.LENGTH:
+            self.synth.release(self.notes)
+            return False
+        for note, (start, _, length) in zip(self.notes, self.CALLS):
+            if start <= elapsed < start + length:
+                if note not in self.synth.pressed:
+                    self.synth.press(note)
+            elif elapsed >= start + length and note in self.synth.pressed:
+                self.synth.release(note)
+        return True
+
+
 class Handbells(Repeats):
     """A peal of eight handbells rung down the scale ("rounds"), ringing on"""
 
@@ -666,6 +705,7 @@ CHIMES = {
     "thunder": Thunder,
     "sleigh bells": SleighBells,
     "sleigh ride": SleighRide,
+    "cuckoo": Cuckoo,
     "handbells": Handbells,
     "amen": Amen,
 }

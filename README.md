@@ -33,7 +33,7 @@ branches, so a fix to the shared code reaches every theme.
 | `generic` | Rainbows, purple, amber & jade | High squeak; doorbell, boing, laser, frog, saucer | The 28 disco clips |
 | `halloween` | Pumpkin orange, purple & ghoul green; candle flicker; a white **lightning** flash with each chime | Slow, lower haunted-door creak; ghost "wooo", wolf howl, bats, Toccata organ, evil laughs, ghoul cry, ghost scream; a scream or cry (not the whistle) when something comes into the distance sensor's beam | Spooky songs, with a haunted-house echo (or without: `--dry`) |
 | `thanksgiving` | Fall leaves (amber, gold, rust, cranberry), the hearth's candle flicker, with cold blue coming in; lots of **rain** and a **storm**; a blue-white lightning flash with each thunder chime | A lower, wet-hinge squeak; turkey gobble, geese flying south, rain patter, a wind gust, thunder (crack & rumble, just after the flash) | 19 KEXP-style rain, storm & fall songs (Fleet Foxes, Modest Mouse, The Doors, Gorillaz, Soundgarden & Brandi Carlile...) |
-| `winter` | The long night: **snowfall** settling into a drift, the **aurora**, the **returning sun** rising at the solstice, star sparkle, solstice candles, ice sparkle, evergreen & holly | Santa ("Ho ho ho", Merry Christmas, "Now, Dasher...", "On, Rudolph") or carolers' handbells when mail breaks the beam (`tools/make_santa.ps1`, `tools/make_handbells.py`); 3 s of sleigh bells when the door moves; sleigh bells, a handbell peal, an organ "Amen", a winter wind | 17 classical, early-music & solstice pieces, **90 s** each (contemplative; `length` in songs.xlsx): Vashon Island Chorale's Hallelujah & Deck the Halls, the Nutcracker, Bach's Christmas Oratorio, Virgil Fox organ, Yo-Yo Ma, Steeleye Span, Loreena McKennitt, Turtle Island's *A Winter's Solstice*, chant... Frosty to come. `playlist.txt` is ordered by hand; re-cutting resets it to sheet order |
+| `winter` | The long night: **snowfall** settling into a drift, the **aurora**, the **returning sun** rising at the solstice, star sparkle, solstice candles, ice sparkle, evergreen & holly | Santa ("Ho ho ho", Merry Christmas, "Now, Dasher...", "On, Rudolph") or carolers' handbells when mail breaks the beam (`tools/make_santa.ps1`, `tools/make_handbells.py`); a cuckoo clock when the door moves; sleigh bells, a handbell peal, an organ "Amen", a winter wind | 17 classical, early-music & solstice pieces, **90 s** each (contemplative; `length` in songs.xlsx): Vashon Island Chorale's Hallelujah & Deck the Halls, the Nutcracker, Bach's Christmas Oratorio, Virgil Fox organ, Yo-Yo Ma, Steeleye Span, Loreena McKennitt, Turtle Island's *A Winter's Solstice*, chant... Frosty to come. `playlist.txt` is ordered by hand; re-cutting resets it to sheet order |
 
 - Settings: `themes/<name>.py`. Songs & sounds: `sounds/<name>/`, with
   `playlist.txt` (song order) and any WAV chimes. The board holds only one
@@ -105,8 +105,8 @@ branches, so a fix to the shared code reaches every theme.
 ### Door jingle & chimes (`creak.py`)
 
 - **Jingle when the door moves:** the theme's `DOOR_SOUND` plays once when the
-  accelerometer sees the door swing faster than 40°/s. Winter: 3 s of sleigh
-  bells. Then it waits until the door has been still before it can play
+  accelerometer sees the door swing faster than 40°/s. Winter: a cuckoo clock
+  ("cuck-oo, cuck-oo"; sleigh bells were just noise over the music). Then it waits until the door has been still before it can play
   again. Other themes have `DOOR_SOUND = None` for now. The song drops to
   0.25 while it plays.
 - The hinge squeak (pitch following the door angle) was dropped on 2026-12-04.
