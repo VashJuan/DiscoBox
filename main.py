@@ -50,6 +50,22 @@ def timing(label):
 timing("main.py started, theme " + theme)
 
 #################################################
+# Power test (boot_only in config.py): leave the external power off and blink
+# the Feather's own status LED, which runs from the board's 3.3 V
+import config  # pylint: disable=wrong-import-position
+
+if getattr(config, "boot_only", False):
+    import neopixel
+
+    status = neopixel.NeoPixel(board.NEOPIXEL, 1, brightness=0.1)
+    print("boot_only: amp, NeoPixels & servo unpowered; blinking the status LED")
+    while True:
+        status[0] = (0, 60, 0)
+        time.sleep(0.5)
+        status[0] = 0
+        time.sleep(0.5)
+
+#################################################
 # provide power to the external components (speaker amp, NeoPixels, servo)
 external_power = DigitalInOut(board.EXTERNAL_POWER)
 external_power.switch_to_output(value=True)

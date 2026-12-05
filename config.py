@@ -9,6 +9,10 @@ production = True
 
 verbose = not production  # print debug information to serial port
 
+# Power test: True = only boot & blink the Feather's own LED (green, once a
+# second); the amp, NeoPixels & servo stay unpowered. False for the show.
+boot_only = False
+
 import os
 
 # Seasonal theme: a file in themes/ (lights, door sound, chimes, whistle).
