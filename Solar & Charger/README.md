@@ -46,3 +46,10 @@ The product page saved locally in this folder is git-ignored.
   with a meter, battery only, nothing connected: is there 5 V on the output? If not, check
   whether `5V EN` must be pulled high, whether the board wants a button press or a charger to
   wake its protection after a trip, and the cell voltage at the board.
+- **Found (2026-12-05):** board alone on battery: 5.06 V out, but ~0 V with the 1000 µF cap
+  across the output. The empty cap trips the boost converter's short-circuit protection.
+  The cap at the Prop-Maker does the same each time the door switch closes. **Fix: remove both
+  caps** (wake the board with USB-C or by reconnecting the battery if it stays off), then
+  retest the show on battery. If a reservoir is still needed: ~100 µF, or 1000 µF charged
+  through ~10 Ω with a Schottky across the resistor (anode at the cap) so it can still
+  discharge fast.
