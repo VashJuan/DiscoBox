@@ -53,3 +53,8 @@ The product page saved locally in this folder is git-ignored.
   retest the show on battery. If a reservoir is still needed: ~100 µF, or 1000 µF charged
   through ~10 Ω with a Schottky across the resistor (anode at the cap) so it can still
   discharge fast.
+- **Caps out, 2026-12-05:** with `boot_only = True` the Feather blinks on 5 V mains into the
+  board, but stops on battery alone. The cells were down to **3.0 V** (4.2 V on 12-04), at the
+  board's over-discharge cutoff, so it can't hold 5 V under load. Recharging. Next: after
+  charging, check how fast the cells drop with nothing connected (worn cells?), measure the
+  board's standby current from the battery, then retest `boot_only` and the show on battery.
