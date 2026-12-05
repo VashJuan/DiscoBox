@@ -33,6 +33,8 @@ from config import (
     distance_sensor,
     accelerometer,
     slow_tick_ms,
+    lights_fade_in,
+    servo_delay,
     i2c_khz,
     theme,
     theme_settings,
@@ -100,8 +102,10 @@ if distance_sensor:
         print("No distance sensor: the show goes on without the whistle")
 else:
     print("Distance sensor switched off in config.py")
-prop_servo = ServoSweep()
+# Staggered start (battery power can't take every load at once): the panel
+# fades in from dark, then the servo starts once it's fully up
 animations, pixels = lights.setup_animations()
+prop_servo = ServoSweep(start_at=time.monotonic() + lights_fade_in + servo_delay)
 lis3dh = None
 if accelerometer:
     try:
@@ -134,11 +138,12 @@ pulse = lights.MusicPulse(pixels, song_decoder) if music_lights else None
 
 # ################################################
 loop_inner = 0
+lights_fading = not music_lights  # MusicPulse fades itself in
 
 
 def tick():
     """One pass of sensors, lights & servo; runs while a song plays"""
-    global loop_inner, vl53
+    global loop_inner, vl53, lights_fading
     loop_inner += 1
     if verbose and (not loop_inner % 100):
         print("Inner Loop count: ", loop_inner)
@@ -196,6 +201,8 @@ def tick():
     # https://docs.circuitpython.org/projects/led-animation/en/latest/api.html#adafruit_led_animation.animation.Animation
     # https://learn.adafruit.com/cooperative-multitasking-in-circuitpython-with-asyncio?view=all
     # while lightning flashes, the animations & music pulse wait
+    if lights_fading:
+        lights_fading = lights.fade_in(pixels)
     flashing = lightning is not None and lightning.update()
     if not flashing:
         animations.animate()

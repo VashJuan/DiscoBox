@@ -45,6 +45,12 @@ volume = 0.6 if outdoors else 0.4  # master volume for songs & effects (1 = full
 led_max = 0.75 if outdoor_lights else 0.25  # panel brightness on the loudest beats
 led_min = 0.08 if outdoor_lights else 0.02  # panel brightness in quiet moments
 
+# Start-up is staggered so the loads don't all surge at once on battery power:
+# the amp starts with the first song, the lights fade in over lights_fade_in
+# seconds, and the servo starts servo_delay seconds after they're fully up.
+lights_fade_in = 2.0
+servo_delay = 1.0
+
 # Sensors can be switched off to chase stutters in the music (each I2C read
 # takes time from the MP3 decoder). Off = never set up or polled.
 distance_sensor = True  # VL53L1X: the slide whistle / beam sounds

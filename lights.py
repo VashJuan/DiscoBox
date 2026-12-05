@@ -43,11 +43,12 @@ from adafruit_led_animation import helper
 
 import adafruit_led_animation.color as color  # now we can use color.RED, etc.
 
-from config import theme_settings, led_max, led_min
+from config import theme_settings, led_max, led_min, lights_fade_in
 
 num_pixels = 64
 anim_speed = 0.1
 brightness = max(0.05, led_max / 3)  # panel brightness when the lights don't follow the music
+fade_start = None  # time.monotonic() when the panel started fading in (setup_animations)
 
 # Animations in the show come from the theme (themes/*.py); drop a name there to switch one off
 SHOW = theme_settings.SHOW
@@ -89,6 +90,23 @@ BEAT_FLOOR = 0.8  # 0-1; loudness below this share of the recent average stays d
 PULSE_FRAME = 0.02  # redraw the panel at most every 20 ms
 
 
+def fade_in_share():
+    """0-1: how far the start-up fade-in has got (lights_fade_in in config.py)"""
+    if fade_start is None:
+        return 0.0
+    if lights_fade_in <= 0:
+        return 1.0
+    return min((time.monotonic() - fade_start) / lights_fade_in, 1.0)
+
+
+def fade_in(pixels):
+    """For a panel that doesn't follow the music: raise its brightness during
+    the fade-in. Returns False once the fade-in is done."""
+    share = fade_in_share()
+    pixels.brightness = brightness * share
+    return share < 1.0
+
+
 def setup_status_led():
     """The single NeoPixel on the Feather itself"""
     return neopixel.NeoPixel(board.NEOPIXEL, 1, brightness=0.1)
@@ -97,7 +115,7 @@ def setup_status_led():
 def setup_pixels():
     """The external 8x8 panel"""
     return neopixel.NeoPixel(
-        board.EXTERNAL_NEOPIXELS, num_pixels, brightness=brightness, auto_write=False
+        board.EXTERNAL_NEOPIXELS, num_pixels, brightness=0, auto_write=False
     )
 
 
@@ -537,15 +555,18 @@ class Lightning:
             self.pixels.show()
             return False
         lit = any(on <= elapsed < off for on, off in FLASHES)
-        self.pixels.brightness = FLASH_BRIGHTNESS
+        self.pixels.brightness = FLASH_BRIGHTNESS * fade_in_share()
         self.pixels.fill(FLASH_COLOR if lit else 0)
         self.pixels.show()
         return True
 
 
 def setup_animations():
-    """Build the show's animation sequence; returns (sequence, pixels)"""
+    """Build the show's animation sequence; returns (sequence, pixels)
+    The panel starts dark and fades in over lights_fade_in seconds."""
+    global fade_start
     pixels = setup_pixels()
+    fade_start = time.monotonic()
     shown = [anim for name, anim in make_animations(pixels, SHOW)]
     sequence = AnimationSequence(*shown, advance_interval=5, random_order=True)
     return sequence, pixels
@@ -588,7 +609,7 @@ class MusicPulse:
         else:
             loudness = 0.0
         self.level = max(loudness, self.level * math.exp(-elapsed / PULSE_FADE))
-        level = PULSE_MIN + (PULSE_MAX - PULSE_MIN) * self.level
+        level = (PULSE_MIN + (PULSE_MAX - PULSE_MIN) * self.level) * fade_in_share()
         if abs(level - self.pixels.brightness) > 0.003:
             self.pixels.brightness = level
             self.pixels.show()

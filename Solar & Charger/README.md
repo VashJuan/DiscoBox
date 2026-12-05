@@ -33,3 +33,16 @@ The product page saved locally in this folder is git-ignored.
   servo all start within about a second. Their surge probably dips the 5 V and resets the Feather.
 - Still to test: (1) start on USB-C, then unplug it: does it keep running? (2) on battery,
   unplug the servo; (3) on battery, `outdoor_lights = False` in `config.py`.
+
+## 2026-12-05: caps added, start-up staggered; still dead on battery
+
+- 1000 µF across the board's 5 V output (before the door switch) and another at the
+  Prop-Maker's power input. Still nothing happens on battery alone; it works with the USB pack.
+- The code now staggers start-up: amp with the first song, the panel fades in from dark over
+  `lights_fade_in` (2 s), the servo starts `servo_delay` (1 s) after that and gets no pulses
+  until then (it used to get a 10 ms pulse at power-up).
+- "Nothing happens" means the Feather doesn't boot at all. Before `main.py` runs, the external
+  power rail is off and the Feather draws only ~30 mA, so this isn't the loads' surge. Next:
+  with a meter, battery only, nothing connected: is there 5 V on the output? If not, check
+  whether `5V EN` must be pulled high, whether the board wants a button press or a charger to
+  wake its protection after a trip, and the cell voltage at the board.
