@@ -43,11 +43,11 @@ music_lights = True  # panel brightness pulses with the song (lights.MusicPulse)
 
 # Indoors for bench testing; outdoors needs more volume & brighter lights.
 # Separate switches, so the lights can go outdoor-bright before the sound does.
-outdoors = False  # sound
+outdoors = True  # sound
 outdoor_lights = True  # lights
-volume = 0.6 if outdoors else 0.4  # master volume for songs & effects (1 = full)
-led_max = 0.75 if outdoor_lights else 0.25  # panel brightness on the loudest beats
-led_min = 0.08 if outdoor_lights else 0.02  # panel brightness in quiet moments
+volume = 0.85 if outdoors else 0.4  # master volume for songs & effects (1 = full)
+led_max = 1.0 if outdoor_lights else 0.25  # panel brightness on the loudest beats
+led_min = 0.12 if outdoor_lights else 0.02  # panel brightness in quiet moments
 
 # Start-up is staggered so the loads don't all surge at once on battery power:
 # the amp starts with the first song, the lights fade in over lights_fade_in
