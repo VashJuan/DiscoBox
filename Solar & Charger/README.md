@@ -58,3 +58,8 @@ The product page saved locally in this folder is git-ignored.
   board's over-discharge cutoff, so it can't hold 5 V under load. Recharging. Next: after
   charging, check how fast the cells drop with nothing connected (worn cells?), measure the
   board's standby current from the battery, then retest `boot_only` and the show on battery.
+- **New panel, 2026-12-07:** the old panel stopped working (probably the epoxy sealant put on it).
+  When the new panel was hooked up, something smelled of magic smoke, source not found. The
+  Prop-Maker was fine: its blinking green LED was just `boot_only` still set on the board. With
+  `boot_only = False` (winter theme) the show runs again. Keep an eye on the charger board and
+  check that the new panel's voltage is within the charger's solar-input rating.
