@@ -91,8 +91,8 @@ branches, so a fix to the shared code reaches every theme.
     measures the finished clip and cuts it again with a gain correction and a
     limiter if it is more than 1 dB off.
 
-- Songs are 22050 Hz mono MP3s so they go through the audio mixer (song volume
-  0.6), which lets effects such as the door creak play over them. A song in any
+- Songs are 22050 Hz mono MP3s so they go through the audio mixer (`song_level`
+  in `config.py`), which lets effects such as the door creak play over them. A song in any
   other format still plays, but straight to the speaker, with no volume control
   and no effects over it.
 - New clips: put the full-length song in `sounds_workshop/`, add a row
@@ -145,7 +145,7 @@ branches, so a fix to the shared code reaches every theme.
 
 ### Lights (`lights.py`)
 
-- The external 8x8 NeoPixel panel (64 LEDs, brightness 5%) runs the theme's
+- The external 8x8 NeoPixel panel (64 LEDs) runs the theme's
   animations (`SHOW` in `themes/<name>.py`), changing every 5 seconds in random
   order. Generic:
   - **Rainbow** – the whole rainbow scrolls across the columns
@@ -226,8 +226,9 @@ branches, so a fix to the shared code reaches every theme.
 | `mp3files` | The playlist, in order, read from `sounds/playlist.txt`. |
 | `door_creak` | `True` to play the door jingle & chimes. |
 | `slide_whistle` | `True` to play the slide whistle. |
-| `outdoors` | `True` for outdoor volume (0.6 instead of 0.4). |
-| `outdoor_lights` | `True` for outdoor-bright lights: beats up to 0.75 (0.25 indoors), quiet moments 0.08 (0.02). |
+| `outdoors` | `True` for outdoor volume: songs and effects at full (1.0). Indoors, songs play at 0.24 and effects at 0.4. |
+| `outdoor_lights` | `True` for outdoor-bright lights: beats up to 1.0 (0.25 indoors), quiet moments 0.5 (0.02). |
+| `lights_fade_in`, `servo_delay` | Start-up staggering, in seconds: 0.2 and 0 on the USB power pack; use 2.0 and 1.0 on a weak supply. |
 
 ### Code layout
 
@@ -308,6 +309,13 @@ Ideas for new effects, and what has been tried, are in [IDEAS.md](IDEAS.md).
   for that board.
 
 - Check the settings in `config.py` (see [Settings](#settings-configpy) above).
+
+- **Updating the box where it stands:** leave the Prop-Maker mounted. Unplug its
+  USB cable at the power-pack end and plug that end into a laptop; `CIRCUITPY`
+  appears if it's a data cable that runs straight to the Prop-Maker. Copy only
+  the changed files (code modules as `.mpy` from `build/`, and `config.py` with
+  the right `theme`), eject the drive, and move the cable back to the pack.
+  Android phones are a poor bet: Adafruit says they can't open the board's drive.
   Leave `production = True` for the mailbox.
 
 ### Hardware

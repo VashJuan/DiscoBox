@@ -118,8 +118,8 @@ if distance_sensor:
         print("No distance sensor: the show goes on without the whistle")
 else:
     print("Distance sensor switched off in config.py")
-# Staggered start (battery power can't take every load at once): the panel
-# fades in from dark, then the servo starts once it's fully up
+# The panel fades in from dark, then the servo starts once it's fully up
+# (lights_fade_in & servo_delay in config.py; longer for a weak power supply)
 animations, pixels = lights.setup_animations()
 prop_servo = ServoSweep(start_at=time.monotonic() + lights_fade_in + servo_delay)
 lis3dh = None

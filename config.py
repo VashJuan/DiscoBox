@@ -45,15 +45,18 @@ music_lights = True  # panel brightness pulses with the song (lights.MusicPulse)
 # Separate switches, so the lights can go outdoor-bright before the sound does.
 outdoors = True  # sound
 outdoor_lights = True  # lights
-volume = 0.85 if outdoors else 0.4  # master volume for songs & effects (1 = full)
+volume = 1.0 if outdoors else 0.4  # master volume for effects (1 = full, the mixer's limit)
+song_level = 1.0 if outdoors else 0.24  # song volume (1 = full, the mixer's limit)
+ducked_level = 0.25 * volume  # song volume while a chime or beam sound plays over it
 led_max = 1.0 if outdoor_lights else 0.25  # panel brightness on the loudest beats
-led_min = 0.12 if outdoor_lights else 0.02  # panel brightness in quiet moments
+led_min = 0.5 if outdoor_lights else 0.02  # panel brightness in quiet moments
 
-# Start-up is staggered so the loads don't all surge at once on battery power:
-# the amp starts with the first song, the lights fade in over lights_fade_in
-# seconds, and the servo starts servo_delay seconds after they're fully up.
-lights_fade_in = 2.0
-servo_delay = 1.0
+# Start-up: the lights fade in over lights_fade_in seconds, and the servo starts
+# servo_delay seconds after they're fully up. Nearly together now that a USB power
+# pack runs the box; on a weak supply (solar board's battery) use 2.0 & 1.0, so
+# the loads don't all surge at once.
+lights_fade_in = 0.2
+servo_delay = 0.0
 
 # Sensors can be switched off to chase stutters in the music (each I2C read
 # takes time from the MP3 decoder). Off = never set up or polled.

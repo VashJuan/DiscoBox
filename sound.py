@@ -18,7 +18,7 @@ import audiomixer
 import audiomp3
 import synthio
 
-from config import verbose, sound_dir, mp3files, theme, volume
+from config import verbose, sound_dir, mp3files, theme, song_level, ducked_level
 
 wav_file2 = "sounds/amenfull_22k_s16.wav"
 # in 'circuitpython-tricks/larger-tricks/breakbeat_wavs'
@@ -35,8 +35,8 @@ MIXER_CHANNELS = 1
 MIXER_BUFFER = 4096
 
 # Song volume; it ducks while the creak or whistle plays so they stand out
-SONG_LEVEL = 0.6 * volume
-DUCKED_LEVEL = 0.25 * volume
+SONG_LEVEL = song_level  # config.py
+DUCKED_LEVEL = ducked_level
 DUCK_DOWN = 0.1  # seconds to fade the song down when an effect starts
 DUCK_UP = 0.8  # seconds to bring it back after the effects stop
 
